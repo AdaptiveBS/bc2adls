@@ -49,6 +49,10 @@ page 82578 "AJE B2A Tables"
                 {
                     Caption = 'Enabled ADLSE';
                 }
+                field(primaryKey; primaryKey)
+                {
+                    Caption = 'Primary Key';
+                }
             }
             part(fields; "AJE B2A Fields")
             {
@@ -66,13 +70,19 @@ page 82578 "AJE B2A Tables"
         TableIDFieldRef: FieldRef;
         EnabledFieldRef: FieldRef;
         ADLSEEnabled: Boolean;
+        primaryKey: Text;
         RepresentsTableTxt: Label 'Represents the table %1', Comment = '%1: table caption';
 
 
     trigger OnAfterGetRecord()
+    var
+        KeyRec: Record "Key";
     begin
         TableIDFieldRef.SetRange(Rec.ID);
         ADLSEEnabled := ADLSETableRecordRef.FindFirst();
+        Clear(primaryKey);
+        if KeyRec.Get(Rec.ID, 1) then
+            primaryKey := KeyRec.Key;
     end;
 
     trigger OnOpenPage()
