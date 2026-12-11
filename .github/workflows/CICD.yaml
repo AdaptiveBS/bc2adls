@@ -198,9 +198,21 @@ jobs:
       needsContext:  ${{ toJson(needs) }}
 
   LinuxFastLane:
-    uses: ./.github/workflows/LinuxFastLane.yml
+    name: Linux Fast Lane
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: linux-fast-lane (FAT)
     permissions:
       contents: read
+    steps:
+      - name: Check out bc2adls
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/linux-fast-lane
+        with:
+          runtime-key: ${{ secrets.BC_LINUX_RUNTIME_DEPLOY_KEY }}
 
   DeployALDoc:
     needs: [ Initialization, Build ]
