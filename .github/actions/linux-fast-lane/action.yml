@@ -1,0 +1,64 @@
+name: Linux Fast Lane
+description: Compile bc2adls and run its AL tests on Business Central for Linux
+
+inputs:
+  runtime-key:
+    description: Read-only deploy key for the private Adaptive runtime
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: Select runtime source
+      id: runtime
+      shell: bash
+      env:
+        USE_ADAPTIVE: ${{ github.repository == 'AdaptiveBS/bc2adls' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+        HAS_RUNTIME_KEY: ${{ inputs.runtime-key != '' }}
+      run: |
+        if [[ "$USE_ADAPTIVE" == true && "$HAS_RUNTIME_KEY" != true ]]; then
+          echo '::error::Set BC_LINUX_RUNTIME_DEPLOY_KEY in the linux-fast-lane (FAT) Actions environment.'
+          exit 1
+        fi
+        echo "adaptive=$USE_ADAPTIVE" >> "$GITHUB_OUTPUT"
+
+    - name: Check out the Adaptive runtime
+      if: steps.runtime.outputs.adaptive == 'true'
+      uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      with:
+        repository: AdaptiveBS/BC-Linux-Runtime
+        ref: 9d699f0d3ecb51a69cf8c8bae6ebcf899f0e878e
+        path: bc-linux
+        ssh-key: ${{ inputs.runtime-key }}
+        persist-credentials: false
+
+    - name: Check out the public runtime for fork builds
+      if: steps.runtime.outputs.adaptive == 'false'
+      uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      with:
+        repository: aldevtools/MsDyn365Bc.On.Linux
+        ref: b657927202fbffd543c38661255a2a532dbb62aa
+        path: bc-linux
+        persist-credentials: false
+
+    - name: Set up .NET
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Compile and run AL tests
+      shell: bash
+      env:
+        BC_VERSION: '28.5.54976.59729'
+        BC_COUNTRY: w1
+        BC_RUNNER_IMAGE: ghcr.io/aldevtools/msdyn365bc.on.linux/bc-runner:b657927202fbffd543c38661255a2a532dbb62aa
+        BC_USE_ADAPTIVE_HOOK: ${{ steps.runtime.outputs.adaptive == 'true' && '1' || '0' }}
+      run: bash .github/scripts/linux-fast-lane.sh "$GITHUB_WORKSPACE/bc-linux" "$RUNNER_TEMP/bc2adls-linux"
+
+    - name: Upload AL test results
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: bc2adls-linux-test-results
+        path: ${{ runner.temp }}/bc2adls-linux/junit.xml
+        if-no-files-found: ignore

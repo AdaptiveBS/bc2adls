@@ -1,0 +1,29 @@
+name: Linux Fast Lane
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-fast-lane-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Linux Fast Lane
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: linux-fast-lane (FAT)
+    steps:
+      - name: Check out bc2adls
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/linux-fast-lane
+        with:
+          runtime-key: ${{ secrets.BC_LINUX_RUNTIME_DEPLOY_KEY }}
