@@ -18,7 +18,7 @@ jobs:
     name: Linux Fast Lane
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment: linux-fast-lane
+    environment: linux-fast-lane (FAT)
     env:
       BC_VERSION: '28.5.54976.59729'
       BC_COUNTRY: w1
