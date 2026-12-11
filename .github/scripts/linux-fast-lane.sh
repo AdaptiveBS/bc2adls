@@ -27,13 +27,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Copy the sources so applying AL-Go's repo version leaves the checkout clean.
-cp -a "$project_dir/businessCentral" "$project_dir/.assets" "$work_dir/"
-app_dir="$work_dir/businessCentral/app"
-test_dir="$work_dir/businessCentral/test"
-version=$(jq -er '.repoVersion | select(test("^[0-9]+\\.[0-9]+$")) + ".0.0"' "$project_dir/.AL-Go/settings.json")
-jq --arg version "$version" '.version = $version' "$app_dir/app.json" > "$work_dir/app.json"
-mv "$work_dir/app.json" "$app_dir/app.json"
+app_dir="$project_dir/businessCentral/app"
+test_dir="$project_dir/businessCentral/test"
 
 cd "$runtime_dir"
 bash scripts/download-artifacts.sh sandbox "$BC_VERSION" "$BC_COUNTRY" "$BC_ARTIFACTS_DIR"
