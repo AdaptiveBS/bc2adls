@@ -60,7 +60,7 @@ Here are a few examples of what our users are saying ...
 
 ## Linux Fast Lane
 
-The [Linux Fast Lane workflow](.github/workflows/LinuxFastLane.yml) builds the app and its test extension, installs them on Business Central 28.5 (W1), and uploads JUnit results. It runs on pull requests to `main` and as part of CI/CD. CI/CD waits for Linux validation before deployment and delivery, using the signed packages from the AL-Go build.
+The [Linux Fast Lane workflow](.github/workflows/LinuxFastLane.yml) builds the app and its test extension, installs them on Business Central 28.5 (W1), and uploads JUnit results. It runs on pull requests to `main` and as part of CI/CD. CI/CD waits for Linux validation before deployment and delivery. AL-Go handles release packaging and signing.
 
 Same-repository runs use the pinned Adaptive Linux runtime. Fork pull requests and runs in other forks use the matching public upstream revision. The Adaptive checkout uses the `BC_LINUX_RUNTIME_DEPLOY_KEY` secret in the `linux-fast-lane (FAT)` Actions environment. Use the private half of a read-only deploy key registered on `AdaptiveBS/BC-Linux-Runtime`.
 
