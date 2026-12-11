@@ -256,16 +256,16 @@ codeunit 85575 "ADLSE Error Handling Tests"
         ADLSEUtil: Codeunit "ADLSE Util";
     begin
         // [SCENARIO] Unsupported field type throws error
-        // [GIVEN] A field with unsupported type (BLOB)
+        // [GIVEN] A MediaSet field
         Initialize();
+        Field.SetRange(Type, Field.Type::MediaSet);
+        LibraryAssert.IsTrue(Field.FindFirst(), 'The test requires a MediaSet field.');
 
-        Field.SetRange(Type, Field.Type::BLOB);
-        if Field.FindFirst() then begin
-            // [WHEN] CheckFieldTypeForExport is called
-            // [THEN] An error is thrown
-            asserterror ADLSEUtil.CheckFieldTypeForExport(Field);
-            LibraryAssert.ExpectedError('is not supported');
-        end;
+        // [WHEN] CheckFieldTypeForExport is called
+        asserterror ADLSEUtil.CheckFieldTypeForExport(Field);
+
+        // [THEN] The error says the field type is unsupported
+        LibraryAssert.ExpectedError('is not supported');
     end;
 
     [Test]
@@ -280,7 +280,7 @@ codeunit 85575 "ADLSE Error Handling Tests"
         SkippedFieldNo: Integer;
     begin
         // [SCENARIO] Adding a table whose primary key contains a field of an
-        // unsupported type (e.g. RecordID, BLOB, Media) should not error.
+        // unsupported type (e.g. RecordID, Media, MediaSet) should not error.
         // The unsupported PK field is skipped, the table is still added, and a
         // message is shown to the user.
         // [GIVEN] A normal table whose PK contains a field of an unsupported type
@@ -291,9 +291,8 @@ codeunit 85575 "ADLSE Error Handling Tests"
         Field.SetRange(IsPartOfPrimaryKey, true);
         Field.SetFilter("No.", '<%1', 2000000000);
         Field.SetFilter(ObsoleteState, '<>%1', Field.ObsoleteState::Removed);
-        Field.SetFilter(Type, '%1|%2|%3|%4',
+        Field.SetFilter(Type, '%1|%2|%3',
             Field.Type::RecordID,
-            Field.Type::BLOB,
             Field.Type::Media,
             Field.Type::MediaSet);
         if Field.FindSet() then

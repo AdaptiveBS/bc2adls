@@ -184,14 +184,15 @@ codeunit 85570 "ADLSE Util Tests"
         ADLSEUtil: Codeunit "ADLSE Util";
     begin
         // [SCENARIO] CheckFieldTypeForExport errors for unsupported field types
-        // [GIVEN] A field with unsupported type (BLOB/Media)
-        Field.SetRange(Type, Field.Type::BLOB);
-        if Field.FindFirst() then begin
-            // [WHEN] CheckFieldTypeForExport is called
-            // [THEN] An error is thrown
-            asserterror ADLSEUtil.CheckFieldTypeForExport(Field);
-            LibraryAssert.ExpectedErrorCode('Dialog');
-        end;
+        // [GIVEN] A Media field
+        Field.SetRange(Type, Field.Type::Media);
+        LibraryAssert.IsTrue(Field.FindFirst(), 'The test requires a Media field.');
+
+        // [WHEN] CheckFieldTypeForExport is called
+        asserterror ADLSEUtil.CheckFieldTypeForExport(Field);
+
+        // [THEN] A dialog error is thrown
+        LibraryAssert.ExpectedErrorCode('Dialog');
     end;
 
     [Test]
